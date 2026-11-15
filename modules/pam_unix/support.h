@@ -92,16 +92,17 @@ typedef struct {
 #define UNIX_SHA512_PASS         23	/* new password hashes will use SHA512 */
 #define UNIX_ALGO_ROUNDS         24	/* optional number of rounds for new
 					   password hash algorithms */
-#define UNIX_BLOWFISH_PASS       25	/* new password hashes will use blowfish */
-#define UNIX_MIN_PASS_LEN        26	/* min length for password */
-#define UNIX_QUIET		 27	/* Don't print informational messages */
-#define UNIX_NO_PASS_EXPIRY      28     /* Don't check for password expiration if not used for authentication */
-#define UNIX_GOST_YESCRYPT_PASS  29     /* new password hashes will use gost-yescrypt */
-#define UNIX_YESCRYPT_PASS       30     /* new password hashes will use yescrypt */
-#define UNIX_NULLRESETOK         31     /* allow empty password if password reset is enforced */
-#define UNIX_EXPIRED_ONLY        32	/* only allow setting if password expired */
+#define UNIX_BCRYPT_PASS         25	/* new password hashes will use bcrypt */
+#define UNIX_BLOWFISH_ALIAS      26	/* legacy alias for the bcrypt hash option */
+#define UNIX_MIN_PASS_LEN        27	/* min length for password */
+#define UNIX_QUIET		 28	/* Don't print informational messages */
+#define UNIX_NO_PASS_EXPIRY      29     /* Don't check for password expiration if not used for authentication */
+#define UNIX_GOST_YESCRYPT_PASS  30     /* new password hashes will use gost-yescrypt */
+#define UNIX_YESCRYPT_PASS       31     /* new password hashes will use yescrypt */
+#define UNIX_NULLRESETOK         32     /* allow empty password if password reset is enforced */
+#define UNIX_EXPIRED_ONLY        33	/* only allow setting if password expired */
 /* -------------- */
-#define UNIX_CTRLS_              33	/* number of ctrl arguments defined */
+#define UNIX_CTRLS_              34	/* number of ctrl arguments defined */
 
 /*
  * Mask of all hash algorithm flags, used for mutual exclusion:
@@ -111,7 +112,7 @@ typedef struct {
 	( 020000ULL         /* UNIX_MD5_PASS */                 \
 	| 020000000ULL      /* UNIX_SHA256_PASS */              \
 	| 040000000ULL      /* UNIX_SHA512_PASS */              \
-	| 0200000000ULL     /* UNIX_BLOWFISH_PASS */            \
+	| 0200000000ULL     /* UNIX_BCRYPT_PASS */              \
 	| 04000000000ULL    /* UNIX_GOST_YESCRYPT_PASS */       \
 	| 010000000000ULL   /* UNIX_YESCRYPT_PASS */            \
 	)
@@ -146,7 +147,8 @@ static const UNIX_Ctrls unix_args[UNIX_CTRLS_] =
 /* UNIX_SHA256_PASS */         {"sha256",           _ALL_ON_^UNIX_HASH_ALGO_FLAGS,  020000000, 1},
 /* UNIX_SHA512_PASS */         {"sha512",           _ALL_ON_^UNIX_HASH_ALGO_FLAGS,  040000000, 1},
 /* UNIX_ALGO_ROUNDS */         {"rounds=",          _ALL_ON_,                      0100000000, 0},
-/* UNIX_BLOWFISH_PASS */       {"blowfish",         _ALL_ON_^UNIX_HASH_ALGO_FLAGS, 0200000000, 1},
+/* UNIX_BCRYPT_PASS */         {"bcrypt",           _ALL_ON_^UNIX_HASH_ALGO_FLAGS, 0200000000, 1},
+/* UNIX_BLOWFISH_ALIAS */      {"blowfish",         _ALL_ON_^UNIX_HASH_ALGO_FLAGS, 0200000000, 1},
 /* UNIX_MIN_PASS_LEN */        {"minlen=",          _ALL_ON_,                      0400000000, 0},
 /* UNIX_QUIET */               {"quiet",            _ALL_ON_,                     01000000000, 0},
 /* UNIX_NO_PASS_EXPIRY */      {"no_pass_expiry",   _ALL_ON_,                     02000000000, 0},

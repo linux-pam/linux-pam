@@ -206,9 +206,9 @@ unsigned long long _set_ctrl(pam_handle_t *pamh, int flags, int *remember,
 		}
 	}
 
-	/* Set default rounds for blowfish, gost-yescrypt and yescrypt */
+	/* Set default rounds for bcrypt, gost-yescrypt and yescrypt */
 	if (off(UNIX_ALGO_ROUNDS, ctrl) && rounds != NULL) {
-		if (on(UNIX_BLOWFISH_PASS, ctrl) ||
+		if (on(UNIX_BCRYPT_PASS, ctrl) ||
 		    on(UNIX_GOST_YESCRYPT_PASS, ctrl) ||
 		    on(UNIX_YESCRYPT_PASS, ctrl)) {
 			*rounds = 5;
@@ -224,7 +224,7 @@ unsigned long long _set_ctrl(pam_handle_t *pamh, int flags, int *remember,
 				*rounds = 3;
 			else if (*rounds > 11)
 				*rounds = 11;
-		} else if (on(UNIX_BLOWFISH_PASS, ctrl)) {
+		} else if (on(UNIX_BCRYPT_PASS, ctrl)) {
 			if (*rounds < 4)
 				*rounds = 4;
 			else if (*rounds > 31)

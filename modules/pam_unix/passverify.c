@@ -465,7 +465,7 @@ PAMH_ARG_DECL(char * create_password_hash,
 		algoid = "$y$";
 	} else if (on(UNIX_GOST_YESCRYPT_PASS, ctrl)) {
 		algoid = "$gy$";
-	} else if (on(UNIX_BLOWFISH_PASS, ctrl)) {
+	} else if (on(UNIX_BCRYPT_PASS, ctrl)) {
 		algoid = "$2b$";
 	} else if (on(UNIX_SHA256_PASS, ctrl)) {
 		algoid = "$5$";
@@ -505,7 +505,7 @@ PAMH_ARG_DECL(char * create_password_hash,
 			   "Algo %s not supported by the crypto backend.\n",
 			   on(UNIX_YESCRYPT_PASS, ctrl) ? "yescrypt" :
 			   on(UNIX_GOST_YESCRYPT_PASS, ctrl) ? "gost_yescrypt" :
-			   on(UNIX_BLOWFISH_PASS, ctrl) ? "blowfish" :
+			   on(UNIX_BCRYPT_PASS, ctrl) ? "bcrypt" :
 			   on(UNIX_SHA256_PASS, ctrl) ? "sha256" :
 			   on(UNIX_SHA512_PASS, ctrl) ? "sha512" : algoid);
 #ifdef HAVE_CRYPT_R
