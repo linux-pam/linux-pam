@@ -8,15 +8,16 @@
 # Robert Antoni Buj i Gelonch <robert.buj@gmail.com>, 2013
 # xqueralt <xqueralt@gmail.com>, 2008
 # Tomáš Mráz <tmraz@fedoraproject.org>, 2016. #zanata
-# Robert Antoni Buj Gelonch <robert.buj@gmail.com>, 2020.
+# Robert Antoni Buj Gelonch <robert.buj@gmail.com>, 2020, 2026.
 # Dmitry V. Levin <ldv@altlinux.org>, 2020, 2021.
+# David Medina <dmedinacpnl@gmail.com>, 2026.
 msgid ""
 msgstr ""
 "Project-Id-Version: Linux-PAM\n"
 "Report-Msgid-Bugs-To: https://github.com/linux-pam/linux-pam/issues\n"
 "POT-Creation-Date: 2026-09-24 08:00+0000\n"
-"PO-Revision-Date: 2021-07-22 00:54+0000\n"
-"Last-Translator: Dmitry V. Levin <ldv@altlinux.org>\n"
+"PO-Revision-Date: 2026-11-17 11:18+0000\n"
+"Last-Translator: David Medina <dmedinacpnl@gmail.com>\n"
 "Language-Team: Catalan <https://translate.fedoraproject.org/projects/linux-"
 "pam/master/ca/>\n"
 "Language: ca\n"
@@ -24,7 +25,7 @@ msgstr ""
 "Content-Type: text/plain; charset=UTF-8\n"
 "Content-Transfer-Encoding: 8bit\n"
 "Plural-Forms: nplurals=2; plural=n != 1;\n"
-"X-Generator: Weblate 4.7.2\n"
+"X-Generator: Weblate 2026.11.2\n"
 
 #: libpam/pam_get_authtok.c:40 modules/pam_exec/pam_exec.c:182
 #: modules/pam_userdb/pam_userdb.c:62
@@ -246,18 +247,18 @@ msgid "%s failed: unknown status 0x%x"
 msgstr "%s ha fallat: estat 0x%x desconegut"
 
 #: modules/pam_faillock/main.c:131
-#, fuzzy, c-format
+#, c-format
 msgid ""
 "Usage: %s [--dir /path/to/tally-directory] [--user username] [--reset] [--"
 "legacy-output]\n"
 msgstr ""
-"Forma d’ús: %s: [--dir /directori/path/to/tally] [--user nom_usuari] [--"
-"reset]\n"
+"Ús: %s [--dir /path/to/tally-directory] [--user username] [--reset] [--"
+"legacy-output]\n"
 
 #: modules/pam_faillock/main.c:182
-#, fuzzy, c-format
+#, c-format
 msgid "Login           Failures    Latest failure         From\n"
-msgstr "Entrada           Fallades Última fallada     Des de\n"
+msgstr "Entrada           Fallades      Última fallada     Des de\n"
 
 #: modules/pam_faillock/pam_faillock.c:433
 #, c-format
@@ -337,9 +338,8 @@ msgid "There were too many logins for '%s'."
 msgstr "Hi havia massa inicis de sessió per a '%s'."
 
 #: modules/pam_mail/pam_mail.c:289
-#, fuzzy
 msgid "You do not have any new mail."
-msgstr "Teniu correu nou."
+msgstr "No teniu missatges de correu nous."
 
 #: modules/pam_mail/pam_mail.c:292
 msgid "You have new mail."
@@ -512,9 +512,8 @@ msgid "Changing password for %s."
 msgstr "S'està canviant la contrasenya de %s."
 
 #: modules/pam_unix/pam_unix_passwd.c:702
-#, fuzzy
 msgid "Your password is not expired."
-msgstr "No s'ha proporcionat cap contrasenya."
+msgstr "La contrasenya no ha caducat."
 
 #: modules/pam_unix/pam_unix_passwd.c:705
 msgid "You must wait longer to change your password."
