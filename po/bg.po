@@ -6,13 +6,14 @@
 # Valentin Laskov <laskov@festa.bg>, 2012-2013
 # Tomáš Mráz <tmraz@fedoraproject.org>, 2016. #zanata
 # Dmitry V. Levin <ldv@altlinux.org>, 2020.
+# Salif Mehmed <mail@salif.eu>, 2026.
 msgid ""
 msgstr ""
 "Project-Id-Version: Linux-PAM\n"
 "Report-Msgid-Bugs-To: https://github.com/linux-pam/linux-pam/issues\n"
 "POT-Creation-Date: 2026-09-24 08:00+0000\n"
-"PO-Revision-Date: 2020-12-20 08:00+0000\n"
-"Last-Translator: Dmitry V. Levin <ldv@altlinux.org>\n"
+"PO-Revision-Date: 2026-11-23 18:24+0000\n"
+"Last-Translator: Salif Mehmed <mail@salif.eu>\n"
 "Language-Team: Bulgarian <https://translate.fedoraproject.org/projects/linux-"
 "pam/master/bg/>\n"
 "Language: bg\n"
@@ -20,7 +21,7 @@ msgstr ""
 "Content-Type: text/plain; charset=UTF-8\n"
 "Content-Transfer-Encoding: 8bit\n"
 "Plural-Forms: nplurals=2; plural=n != 1;\n"
-"X-Generator: Weblate 4.3.2\n"
+"X-Generator: Weblate 2026.11.2\n"
 
 #: libpam/pam_get_authtok.c:40 modules/pam_exec/pam_exec.c:182
 #: modules/pam_userdb/pam_userdb.c:62
@@ -31,11 +32,11 @@ msgstr "Парола: "
 #: libpam/pam_get_authtok.c:42
 #, c-format
 msgid "Current %s password: "
-msgstr "Nastoyashta парола %s: "
+msgstr "Текуща парола %s: "
 
 #: libpam/pam_get_authtok.c:43
 msgid "Current password: "
-msgstr "Nastoyashta парола: "
+msgstr "Текуща парола: "
 
 #. For Translators: "%s" is replaced with "<service>".
 #: libpam/pam_get_authtok.c:45
@@ -244,18 +245,18 @@ msgid "%s failed: unknown status 0x%x"
 msgstr "%s се провали: непознат статус 0x%x"
 
 #: modules/pam_faillock/main.c:131
-#, fuzzy, c-format
+#, c-format
 msgid ""
 "Usage: %s [--dir /path/to/tally-directory] [--user username] [--reset] [--"
 "legacy-output]\n"
 msgstr ""
-"Usage: %s [--dir /път/към/директорията-на-tally] [--user потребителско_име] "
-"[--reset]\n"
+"Употреба: %s [--dir /път/към/директорията-на-tally] [--user "
+"потребителско_име] [--reset] [--legacy-output]\n"
 
 #: modules/pam_faillock/main.c:182
-#, fuzzy, c-format
+#, c-format
 msgid "Login           Failures    Latest failure         From\n"
-msgstr "Влязъл           Неуспехи Последен неуспех     От\n"
+msgstr "Влязъл           Неуспехи    Последен неуспех         От\n"
 
 #: modules/pam_faillock/pam_faillock.c:433
 #, c-format
@@ -264,11 +265,11 @@ msgstr "Акаунтът е заключен поради %u неуспешни 
 
 #: modules/pam_faillock/pam_faillock.c:442
 #: modules/pam_faillock/pam_faillock.c:448
-#, fuzzy, c-format
+#, c-format
 msgid "(%d minute left to unlock)"
 msgid_plural "(%d minutes left to unlock)"
-msgstr[0] "(остават %d мин. за отключване)"
-msgstr[1] "(остават %d мин. за отключване)"
+msgstr[0] "(остава %d минута до отключване)"
+msgstr[1] "(остават %d минути до отключване)"
 
 #. TRANSLATORS: only used if dngettext is not supported.
 #: modules/pam_faillock/pam_faillock.c:451
@@ -331,9 +332,8 @@ msgid "There were too many logins for '%s'."
 msgstr "Твърде много влизания за '%s'."
 
 #: modules/pam_mail/pam_mail.c:289
-#, fuzzy
 msgid "You do not have any new mail."
-msgstr "Имате нови писма."
+msgstr "Нямате нови писма."
 
 #: modules/pam_mail/pam_mail.c:292
 msgid "You have new mail."
@@ -505,9 +505,8 @@ msgid "Changing password for %s."
 msgstr "Смяна на паролата за %s."
 
 #: modules/pam_unix/pam_unix_passwd.c:702
-#, fuzzy
 msgid "Your password is not expired."
-msgstr "Не е предоставена парола."
+msgstr "Срокът на паролата Ви не е изтекъл."
 
 #: modules/pam_unix/pam_unix_passwd.c:705
 msgid "You must wait longer to change your password."
