@@ -20,15 +20,17 @@ econf_err pam_econf_readconfig(econf_file **key_file,
 			       const void *callback_data)
 {
     econf_err ret = ECONF_SUCCESS;
-    D(("Read configuration from directory %s and %s", etc_conf_dir, usr_conf_dir));
+    D(("Read configuration from directory %s and %s", etc_conf_dir,
+       usr_conf_dir ? usr_conf_dir : "<disabled>"));
 
 #ifdef HAVE_ECONF_READCONFIG
 
-    char *parsing_dirs =
-	pam_asprintf("PARSING_DIRS=%s:%s", usr_conf_dir, etc_conf_dir);
+    char *parsing_dirs = pam_asprintf("PARSING_DIRS=%s%s%s",
+				      usr_conf_dir ? usr_conf_dir : "",
+				      usr_conf_dir ? ":" : "",
+				      etc_conf_dir);
     if (parsing_dirs == NULL) {
         ret = ECONF_NOMEM;
-        parsing_dirs = NULL;
     }
     if (ret == ECONF_SUCCESS)
         ret = econf_newKeyFile_with_options(key_file, parsing_dirs);
