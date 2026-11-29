@@ -70,6 +70,14 @@
       </itemizedlist>
     </para>
     <para>
+      If a configured umask value from the <option>umask=</option> argument,
+      <filename>/etc/login.defs</filename>, or
+      <filename>/etc/default/login</filename> is invalid, it is logged and
+      ignored without falling back to a lower-priority source or failing the
+      session. The <option>usergroups</option> option or a valid GECOS
+      <option>umask=</option> entry may still change the final mask.
+    </para>
+    <para>
       The GECOS field is split on comma ',' characters. Entries must be set in
       its 'other' (sub-)field (the 5th field within the GECOS field), which
       could be done, for example, using <command>chfn --other</command>.
@@ -169,7 +177,9 @@
           <term>PAM_SUCCESS</term>
           <listitem>
             <para>
-              The new umask was set successfully.
+              Session processing succeeded. The process umask may remain
+              unchanged if no valid umask value was applied and
+              <option>usergroups</option> did not modify it.
             </para>
           </listitem>
         </varlistentry>

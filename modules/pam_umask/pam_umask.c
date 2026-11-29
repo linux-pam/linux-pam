@@ -114,17 +114,30 @@ get_options (pam_handle_t *pamh, options_t *options,
 }
 
 static void
-set_umask (const char *value)
+set_umask (pam_handle_t *pamh, const char *value)
 {
-  const char *value_orig = value;
-  mode_t mask;
+  const char *p = value;
+  unsigned long mask;
   char *endptr;
 
-  mask = strtoul (value, &endptr, 8) & 0777;
-  if (((mask == 0) && (value_orig == endptr)) ||
-      ((mask == UINT_MAX) && (errno == ERANGE)))
-    return;
-  umask (mask);
+  while (isspace ((unsigned char) *p))
+    p++;
+  if (*p != '-')
+    {
+      errno = 0;
+      mask = strtoul (p, &endptr, 8);
+      if (p != endptr)
+	{
+	  while (isspace ((unsigned char) *endptr))
+	    endptr++;
+	  if (*endptr == '\0' && errno != ERANGE)
+	    {
+	      umask ((mode_t) (mask & 0777));
+	      return;
+	    }
+	}
+    }
+  pam_syslog (pamh, LOG_ERR, "invalid umask value: %s", value);
 }
 
 /* Set the process nice, ulimit, and umask from the
@@ -267,7 +280,7 @@ pam_sm_open_session (pam_handle_t *pamh, int flags UNUSED,
 
   if (options.umask != NULL)
     {
-      set_umask (options.umask);
+      set_umask (pamh, options.umask);
       free (options.login_umask);
       options.umask = options.login_umask = NULL;
     }
