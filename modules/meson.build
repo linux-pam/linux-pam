@@ -1,6 +1,13 @@
+# Define the modules that other return-value tests load first.
+subdir('pam_debug')
+pam_debug_module = pam_module
+subdir('pam_permit')
+pam_permit_module = pam_module
+subdir('pam_succeed_if')
+pam_succeed_if_module = pam_module
+
 subdir('pam_access')
 subdir('pam_canonicalize_user')
-subdir('pam_debug')
 subdir('pam_deny')
 subdir('pam_echo')
 subdir('pam_env')
@@ -22,7 +29,6 @@ subdir('pam_mkhomedir')
 subdir('pam_motd')
 subdir('pam_namespace')
 subdir('pam_nologin')
-subdir('pam_permit')
 subdir('pam_pwhistory')
 subdir('pam_rhosts')
 subdir('pam_rootok')
@@ -32,7 +38,6 @@ subdir('pam_sepermit')
 subdir('pam_setquota')
 subdir('pam_shells')
 subdir('pam_stress')
-subdir('pam_succeed_if')
 subdir('pam_time')
 subdir('pam_timestamp')
 subdir('pam_tty_audit')

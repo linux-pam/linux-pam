@@ -480,6 +480,18 @@ if fs.exists(tst_module_retval_src)
   tst_module_retval_link_args = \
     (module == 'pam_canonicalize_user') ? ['-Wl,--export-dynamic'] : []
 
+  # Modules loaded via the test's generated PAM service configuration.
+  tst_module_retval_modules = [pam_module]
+  if module in ['pam_canonicalize_user', 'pam_echo', 'pam_env', 'pam_faildelay',
+                'pam_faillock', 'pam_nologin', 'pam_sepermit', 'pam_warn']
+    tst_module_retval_modules += [pam_permit_module]
+  endif
+  if module == 'pam_canonicalize_user'
+    tst_module_retval_modules += [pam_succeed_if_module]
+  elif module == 'pam_faillock'
+    tst_module_retval_modules += [pam_debug_module]
+  endif
+
   tst_module_retval_deps = [libpam_internal_dep, libpam_dep]
   if module == 'pam_rootok'
     tst_module_retval_deps += [libselinux, libaudit]
@@ -496,6 +508,7 @@ if fs.exists(tst_module_retval_src)
     tst_module_retval_name,
     chdir_meson_build_subdir,
     args: [tst_module_retval],
+    depends: tst_module_retval_modules,
     env: ['MESON_BUILD_SUBDIR=' + meson.current_build_dir()],
   )
 endif
