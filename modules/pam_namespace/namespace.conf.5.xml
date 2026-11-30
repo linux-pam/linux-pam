@@ -59,9 +59,10 @@
       scanned. Comments are marked by <emphasis>#</emphasis> characters.
       Each non comment line represents one polyinstantiated
       directory. The fields are separated by spaces but can be quoted by
-      <emphasis>"</emphasis> characters also escape
-      sequences <emphasis>\b</emphasis>, <emphasis>\n</emphasis>, and
-      <emphasis>\t</emphasis> are recognized. The fields are as follows:
+      <emphasis>"</emphasis> characters to keep spaces inside a field. In
+      unquoted text escape sequences <emphasis>\b</emphasis>,
+      <emphasis>\n</emphasis>, and <emphasis>\t</emphasis> are recognized.
+      The fields are as follows:
    </para>
 
     <para><replaceable>polydir</replaceable> <replaceable>instance_prefix</replaceable> <replaceable>method</replaceable> <replaceable>list_of_uids</replaceable>
@@ -113,7 +114,27 @@
 
     <para>
       The <replaceable>method</replaceable> field can contain also following
-      optional flags separated by <emphasis>:</emphasis> characters.
+      optional flags separated by <emphasis>:</emphasis> characters. An
+      unescaped <emphasis>:</emphasis> separates flags. A run of
+      backslashes immediately before a colon, quoted or not, is paired
+      from left to right: each <emphasis>\\</emphasis> pair is a literal
+      backslash and an odd trailing <emphasis>\</emphasis> escapes the
+      colon. Thus <emphasis>\:</emphasis> is a literal colon,
+      <emphasis>\\:</emphasis> is a literal backslash followed by a
+      separator, three backslashes produce a literal backslash and a
+      literal colon, and four produce two literal backslashes followed by
+      a separator.
+    </para>
+
+    <para>
+      A backslash not part of such a pair keeps its previous meaning:
+      inside double quotes it stays literal, and outside quotes the usual
+      escape sequences (<emphasis>\n</emphasis>, <emphasis>\t</emphasis>,
+      <emphasis>\b</emphasis>) are decoded. Backslashes immediately before
+      a closing quote are literal even when a colon follows the quote, so
+      <emphasis>iscript="dir\\":create=0700</emphasis> keeps the two
+      literal backslashes in the script name and still parses
+      <emphasis>create=0700</emphasis>.
     </para>
 
     <para><emphasis>create</emphasis>=<replaceable>mode</replaceable>,<replaceable>owner</replaceable>,<replaceable>group</replaceable>
@@ -139,8 +160,11 @@
 
     <para><emphasis>mntopts</emphasis>=<replaceable>value</replaceable>
       - value of this flag is passed to the mount call when the tmpfs mount is
-      done. It allows for example the specification of the maximum size of the
-      tmpfs instance that is created by the mount call. In addition to
+      done. For example, <emphasis>mntopts=mpol=bind\:0-1</emphasis> passes
+      <emphasis>mpol=bind:0-1</emphasis> to the mount call.
+      It allows for example the
+      specification of the maximum size of the tmpfs instance that is created
+      by the mount call. In addition to
       options specified in the <citerefentry>
       <refentrytitle>tmpfs</refentrytitle><manvolnum>5</manvolnum>
       </citerefentry> manual the <emphasis>nosuid</emphasis>,
