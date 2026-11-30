@@ -714,7 +714,28 @@ static int parse_method(char *method, struct polydir_s *poly,
 
     poly->method = pm;
 
-    while ((flag=strtok_r(NULL, ":", &sptr)) != NULL) {
+    for (flag = sptr; flag != NULL && *flag != '\0'; flag = sptr) {
+	char *src = flag;
+	char *end = flag;
+
+	/* split at unescaped colons, turning "\:" into ":" and "\\" into "\" */
+	while (*src != '\0' && *src != ':') {
+	    if (src[0] == '\\' && src[1] == ':') {
+		*end++ = ':';
+		src += 2;
+	    } else if (src[0] == '\\' && src[1] == '\\') {
+		*end++ = '\\';
+		src += 2;
+	    } else {
+		*end++ = *src++;
+	    }
+	}
+	if (*src == ':')
+	    sptr = src + 1;
+	else
+	    sptr = NULL;
+	*end = '\0';
+
 	for (i = 0; flag_names[i]; i++) {
 		size_t namelen = strlen(flag_names[i]);
 
@@ -813,7 +834,7 @@ static int process_line(char *line, const char *home, const char *rhome,
      * Initialize and scan the five strings from the line from the
      * namespace configuration file.
      */
-    retval = argv_parse(line, NULL, &config_options);
+    retval = argv_parse_ex(line, NULL, &config_options, 2);
     if (retval != 0) {
         goto erralloc;
     }
