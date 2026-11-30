@@ -1,11 +1,17 @@
 * check spelling using codespell tool
-* update version in doc/adg/Linux-PAM_ADG.xml, doc/mwg/Linux-PAM_MWG.xml,
-  doc/sag/Linux-PAM_SAG.xml, libpam/include/security/_pam_types.h, meson.build,
-  po/Linux-PAM.pot, and po/meson.build.
-* regenerate Linux-PAM.pot and *.po using "meson compile Linux-PAM-update-po"
-* prepare NEWS for release
-* create a release tag using maint/gen-tag-message
-* generate release tarballs using maint/make-dist
-* generate detached signatures for release tarballs using gpg -ab
+* update the project version in the top-level meson.build
+* configure a Meson build with gettext support and regenerate po/Linux-PAM.pot
+  and po/*.po using "meson compile -C build Linux-PAM-update-po" (replace
+  "build" with the configured build directory)
+* set Project-Id-Version in po/Linux-PAM.pot to "Linux-PAM X.Y.Z" after
+  regeneration: before tagging, Meson uses a development version for gettext
+* prepare NEWS for release with a "Release X.Y.Z" heading and commit the
+  release changes
+* create a signed vX.Y.Z tag on the release commit, using maint/gen-tag-message
+  to generate the tag message
+* generate the release tarball using "maint/make-dist vX.Y.Z" after tagging:
+  Meson derives the release version from the tag and the documentation date
+  from the release commit
+* generate a detached signature for the release tarball using gpg -ab
 * push the release commit and the release tag
 * upload the release tarball and its signature to the release announcement
