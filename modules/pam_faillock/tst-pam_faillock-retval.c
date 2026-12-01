@@ -132,7 +132,7 @@ main(void)
 	ASSERT_EQ(PAM_ARRAY_SIZE(tallies),
 		  fread(tallies, sizeof(tallies[0]), PAM_ARRAY_SIZE(tallies), fp));
 	ASSERT_EQ(EOF, fgetc(fp));
-	ASSERT_LT(unlock_time, now = time(NULL));
+	ASSERT_LT((time_t) unlock_time, now = time(NULL));
 	for (size_t i = 0; i < PAM_ARRAY_SIZE(tallies); ++i) {
 		ASSERT_NE(0, tallies[i].status & TALLY_STATUS_VALID);
 		tallies[i].time = now - unlock_time - 1;
