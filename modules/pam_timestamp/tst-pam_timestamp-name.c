@@ -1,8 +1,23 @@
 /* Test timestamp path validation without accessing cache files. */
+#include "test_assert.h"
+#include <string.h>
+#include <sys/stat.h>
+
+static int
+test_lstat(const char *path, struct stat *st)
+{
+	/* Supply a safe timestamp directory independently of the host's /. */
+	ASSERT_EQ(0, strcmp(path, "/"));
+	*st = (struct stat) { .st_mode = S_IFDIR | 0755, .st_uid = 0, .st_gid = 0 };
+	return 0;
+}
+
+#undef lstat
+#define lstat test_lstat
 #define pam_modutil_getpwuid test_getpwuid
 #define pam_syslog test_syslog
 #include "pam_timestamp.c"
-#include "test_assert.h"
+#undef lstat
 #include <security/pam_appl.h>
 
 static char diagnostic[128];
