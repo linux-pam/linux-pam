@@ -9,7 +9,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: Linux-PAM\n"
 "Report-Msgid-Bugs-To: https://github.com/linux-pam/linux-pam/issues\n"
-"POT-Creation-Date: 2026-09-24 08:00+0000\n"
+"POT-Creation-Date: 2026-12-01 12:00+0000\n"
 "PO-Revision-Date: 2026-03-04 19:58+0000\n"
 "Last-Translator: Martin Srebotnjak <miles@filmsi.net>\n"
 "Language-Team: Slovenian <https://translate.fedoraproject.org/projects/linux-"
@@ -445,7 +445,7 @@ msgstr "neuspešen pam_set_item()\n"
 msgid "login: failure forking: %m"
 msgstr "Prijava: neuspelo vejanje: %m"
 
-#: modules/pam_timestamp/pam_timestamp.c:389
+#: modules/pam_timestamp/pam_timestamp.c:407
 #, c-format
 msgid "Access has been granted (last access was %lld seconds ago)."
 msgstr "Dostop je bil odobren (zadnji dostop je bil pred %lld s)."

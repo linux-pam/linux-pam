@@ -15,7 +15,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: Linux-PAM\n"
 "Report-Msgid-Bugs-To: https://github.com/linux-pam/linux-pam/issues\n"
-"POT-Creation-Date: 2026-09-24 08:00+0000\n"
+"POT-Creation-Date: 2026-12-01 12:00+0000\n"
 "PO-Revision-Date: 2026-02-26 01:58+0000\n"
 "Last-Translator: Luna Jernberg <droidbittin@gmail.com>\n"
 "Language-Team: Swedish <https://translate.fedoraproject.org/projects/linux-"
@@ -449,7 +449,7 @@ msgstr "pam_set_item() misslyckades\n"
 msgid "login: failure forking: %m"
 msgstr "inloggning: fel vid grening: %m"
 
-#: modules/pam_timestamp/pam_timestamp.c:389
+#: modules/pam_timestamp/pam_timestamp.c:407
 #, c-format
 msgid "Access has been granted (last access was %lld seconds ago)."
 msgstr "Åtkomst godkänd (senaste åtkomst var %lld sekunder sedan)."

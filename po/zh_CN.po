@@ -20,7 +20,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: Linux-PAM\n"
 "Report-Msgid-Bugs-To: https://github.com/linux-pam/linux-pam/issues\n"
-"POT-Creation-Date: 2026-09-24 08:00+0000\n"
+"POT-Creation-Date: 2026-12-01 12:00+0000\n"
 "PO-Revision-Date: 2026-05-01 02:59+0000\n"
 "Last-Translator: Clover Yan <i@khyan.top>\n"
 "Language-Team: Chinese (Simplified) <https://translate.fedoraproject.org/"
@@ -446,7 +446,7 @@ msgstr "未能 pam_set_item()\n"
 msgid "login: failure forking: %m"
 msgstr "登录：派生失败：%m"
 
-#: modules/pam_timestamp/pam_timestamp.c:389
+#: modules/pam_timestamp/pam_timestamp.c:407
 #, c-format
 msgid "Access has been granted (last access was %lld seconds ago)."
 msgstr "访问已被准许（上次访问是 %lld 秒之前）。"
