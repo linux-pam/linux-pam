@@ -1,9 +1,55 @@
 Linux-PAM NEWS -- history of user-visible changes.
 
-Unreleased
+Release 1.7.4
+* build: default the runtime state directory to /run instead of /var/run
+  for pam_faillock, pam_nologin, pam_sepermit, and pam_timestamp. Use
+  -Drunstatedir=/var/run to retain the old paths. The default PAM debug
+  log is now /run/pam-debug.log.
+* build: derive the version from Git tags and preserve it in distribution
+  tarballs. Generated man pages now include the version and release date.
+* libpam: when using libeconf with no vendor directory configured, do not
+  search for configuration files relative to the current working directory
+  (CVE-2026-137898).
+* libpam: detect at build time whether getlogin() can be trusted and disable
+  it when the check cannot run. Override with -Dgetlogin=enabled or
+  -Dgetlogin=disabled.
+* libpam: added pam_modutil_user_in_group_nam_pat() for matching group
+  membership against a shell-style pattern.
+* libpam_misc: fixed binary response cleanup in misc_conv() and return
+  PAM_CONV_ERR for NULL message or response pointers.
+* libpamc: tightened agent ID and reply size validation and fixed
+  PAM_BP_FILL when the caller's variable is named prompt.
+* libpamc: fixed an out-of-bounds write when listing multiple agents.
+* pam_access: match IPv4-mapped IPv6 addresses against corresponding IPv4
+  rules and process the last configuration line even without a newline.
+* pam_env: do not abort the session on an otherwise ignorable error on the
+  last configuration line.
+* pam_faillock: documented that the tally directory must not be writable
+  by non-root users.
+* pam_listfile: added item=home, comma-separated inline lists with list=,
+  and shorthand arguments such as allow and user=.
+* pam_listfile: ignore surrounding whitespace and comment lines in list
+  files. File and inline entries now support shell-style glob patterns
+  and ! negation. Exact matches take precedence over patterns; among
+  matches of equal priority, the first entry wins.
+* pam_listfile: handle list file read errors according to onerr= when no
+  match has been determined, and treat an empty login shell as /bin/sh.
+* pam_setquota: prefer an exact mount point match over a filesystem name
+  match when resolving fs=.
 * pam_timestamp: prevent malformed account names from directing timestamp
-  operations outside the timestamp cache directory.
+  operations outside the timestamp cache directory; pam_timestamp_check
+  now accepts usernames with embedded dots, as the module does.
+* pam_timestamp: fixed overflow when checking future timestamps with large
+  timeouts, corrected timestamp age logging, and fixed a file descriptor
+  leak on an error path when using logind.
+* pam_umask: log and ignore invalid masks.
 * pam_unix: accept bcrypt as an alias for blowfish, including in login.defs.
+* pam_userdb: added key_only=<sep> to prevent ambiguous database keys by
+  rejecting usernames containing the chosen separator. Bare key_only
+  retains its legacy behavior. Changing the separator requires rebuilding
+  the keys.
+* Multiple minor bug fixes, build fixes, portability fixes,
+  documentation improvements, and translation updates.
 
 Release 1.7.3
 * pam_unix: removed support for creating new DES/bigcrypt hashed passwords.
