@@ -43,13 +43,15 @@
 /*
  * Returns 0 on success, -1 on failure.
  */
-int argv_parse(const char *in_buf, int *ret_argc, char ***ret_argv)
+int argv_parse_ex(const char *in_buf, int *ret_argc, char ***ret_argv,
+		  int raw_index)
 {
 	int	argc = 0, max_argc = 0;
 	char 	**argv, **new_argv, *buf, ch;
 	const char *cp = NULL;
 	char    *outcp = NULL;
 	int	state = STATE_WHITESPACE;
+	int	raw = 0;
 
 	buf = malloc(strlen(in_buf)+1);
 	if (!buf)
@@ -79,12 +81,16 @@ int argv_parse(const char *in_buf, int *ret_argc, char ***ret_argv)
 				}
 				argv = new_argv;
 			}
+			raw = (argc == raw_index);
 			argv[argc++] = outcp;
 		}
 		if (state == STATE_QUOTED) {
 			if (ch == '"')
 				state = STATE_TOKEN;
-			else
+			else if (raw && ch == '\\' && cp[1] != ':') {
+				*outcp++ = '\\';
+				*outcp++ = '\\';
+			} else
 				*outcp++ = ch;
 			continue;
 		}
@@ -104,6 +110,11 @@ int argv_parse(const char *in_buf, int *ret_argc, char ***ret_argv)
 		}
 		if (ch == '\\') {
 			ch = *++cp;
+			if (raw && (ch == ':' || ch == '\\')) {
+				*outcp++ = '\\';
+				*outcp++ = ch;
+				continue;
+			}
 			switch (ch) {
 			case '\0':
 				ch = '\\'; cp--; break;
@@ -134,6 +145,11 @@ int argv_parse(const char *in_buf, int *ret_argc, char ***ret_argv)
 	if (ret_argc)
 		*ret_argc = argc;
 	return 0;
+}
+
+int argv_parse(const char *in_buf, int *ret_argc, char ***ret_argv)
+{
+	return argv_parse_ex(in_buf, ret_argc, ret_argv, -1);
 }
 
 void argv_free(char **argv)
