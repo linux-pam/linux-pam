@@ -128,8 +128,8 @@ static void
 usage(const char *progname)
 {
 	fprintf(stderr,
-		_("Usage: %s [--dir /path/to/tally-directory]"
-		  " [--user username] [--reset] [--legacy-output]\n"), progname);
+		_("Usage: %s [--conf /path/to/config-file] [--dir /path/to/tally-directory]\n"
+		  "       [--user username|UID] [--reset] [--legacy-output]\n"), progname);
 
 }
 
@@ -207,34 +207,66 @@ print_in_legacy_format(struct options *opts, const struct tally_data *tallies, c
 	}
 }
 
+/*
+ * do_user_by_uid: Process a tally file by strictly parsing the input as a UID.
+ * This function is used when scanning directory entries in UID-based mode,
+ * where filenames are UIDs and must not be redirected through username lookup.
+ */
 static int
-do_user(struct options *opts, const char *user)
+do_user_by_uid(struct options *opts, const char *uid_str)
 {
 	int fd;
 	int rv;
 	struct tally_data tallies;
-	struct passwd *pwd;
+	struct passwd *pwd = NULL;
 	const char *dir = get_tally_dir(opts);
+	char *endptr;
+	unsigned long uid_val;
 
-	pwd = getpwnam(user);
-	if (pwd == NULL) {
-	    fprintf(stderr, "%s: Error no such user: %s\n", opts->progname, user);
-	    return 1;
+	/* Validate that input starts with a digit (strtoul accepts signs/whitespace) */
+	if (uid_str[0] < '0' || uid_str[0] > '9') {
+		/* Skip non-numeric filenames silently - they might be leftover from username mode */
+		return 0;
 	}
 
-	fd = open_tally(dir, user, pwd->pw_uid, 1);
+	/* Parse as numeric UID */
+	errno = 0;
+	uid_val = strtoul(uid_str, &endptr, 10);
+	
+	/* Validate parsing was successful and complete */
+	if (*endptr != '\0' || endptr == uid_str) {
+		/* Skip malformed filenames silently */
+		return 0;
+	}
+	
+	/* Check for overflow */
+	if (errno == ERANGE || uid_val > (uid_t)-1) {
+		fprintf(stderr, "%s: Invalid UID value in filename: %s\n", opts->progname, uid_str);
+		return 1;
+	}
+
+	/* Get user information by UID */
+	pwd = getpwuid((uid_t)uid_val);
+	if (pwd == NULL) {
+		/* User may have been deleted but tally file remains - skip silently */
+		return 0;
+	}
+
+	/* Open tally file using UID-based naming */
+	fd = open_tally(dir, uid_str, pwd->pw_uid, 1, 1);
 
 	if (fd == -1) {
 		if (errno == ENOENT) {
 			return 0;
 		}
 		else {
-			fprintf(stderr, "%s: Error opening the tally file for %s:",
-				opts->progname, user);
+			fprintf(stderr, "%s: Error opening the tally file for UID %s (user %s):",
+				opts->progname, uid_str, pwd->pw_name);
 			perror(NULL);
 			return 3;
 		}
 	}
+	
 	if (opts->reset) {
 #ifdef HAVE_LIBAUDIT
 		int audit_fd;
@@ -243,15 +275,15 @@ do_user(struct options *opts, const char *user)
 		while ((rv=ftruncate(fd, 0)) == -1 && errno == EINTR);
 		if (rv == -1) {
 			fprintf(stderr, "%s: Error clearing the tally file for %s:",
-				opts->progname, user);
+				opts->progname, pwd->pw_name);
 			perror(NULL);
 #ifdef HAVE_LIBAUDIT
 		}
 		if ((audit_fd=audit_open()) >= 0) {
 			(void) !audit_log_acct_message(audit_fd,
 				AUDIT_USER_MGMT, NULL,
-				"faillock-reset", user,
-				pwd != NULL ? pwd->pw_uid : AUDIT_NO_ID,
+				"faillock-reset", pwd->pw_name,
+				pwd->pw_uid,
 				NULL, NULL, NULL, rv == 0);
 			close(audit_fd);
 		}
@@ -265,17 +297,17 @@ do_user(struct options *opts, const char *user)
 		memset(&tallies, 0, sizeof(tallies));
 		if (read_tally(fd, &tallies) == -1) {
 			fprintf(stderr, "%s: Error reading the tally file for %s:",
-				opts->progname, user);
+				opts->progname, pwd->pw_name);
 			perror(NULL);
 			close(fd);
 			return 5;
 		}
 
 		if (opts->legacy_output == 0) {
-			print_in_new_format(opts, &tallies, user);
+			print_in_new_format(opts, &tallies, pwd->pw_name);
 		}
 		else {
-			print_in_legacy_format(opts, &tallies, user);
+			print_in_legacy_format(opts, &tallies, pwd->pw_name);
 		}
 
 		free(tallies.records);
@@ -284,6 +316,121 @@ do_user(struct options *opts, const char *user)
 	return 0;
 }
 
+/*
+ * do_user: Process a tally file based on user-specified input (--user argument).
+ * In UID-based mode, tries username lookup first, then UID parsing.
+ * This allows users to specify either usernames or UIDs on the command line.
+ */
+static int
+do_user(struct options *opts, const char *user)
+{
+	int fd;
+	int rv;
+	struct tally_data tallies;
+	struct passwd *pwd = NULL;
+	const char *dir = get_tally_dir(opts);
+	char *endptr;
+	unsigned long uid_val;
+
+	/* Lookup user information */
+	if (opts->flags & FAILLOCK_FLAG_UID_BASED_FILES) {
+		/* Try username lookup first to support 'faillock --user alice' */
+		pwd = getpwnam(user);
+		if (pwd == NULL) {
+			/* If username lookup fails, try parsing as numeric UID */
+			/* Validate that input starts with a digit (strtoul accepts signs/whitespace) */
+			if (user[0] >= '0' && user[0] <= '9') {
+				errno = 0;
+				uid_val = strtoul(user, &endptr, 10);
+				if (*endptr == '\0' && endptr != user) {
+					if (errno == ERANGE || uid_val > (uid_t)-1) {
+						fprintf(stderr, "%s: Invalid UID value: %s\n", opts->progname, user);
+						return 1;
+					}
+					pwd = getpwuid((uid_t)uid_val);
+				}
+			}
+		}
+	} else {
+		/* Username-based mode - always use username lookup */
+		pwd = getpwnam(user);
+	}
+
+	/* Common error handling */
+	if (pwd == NULL) {
+		fprintf(stderr, "%s: Error no such user: %s\n",
+			opts->progname, user);
+		return 1;
+	}
+
+	/* Use original 'user' parameter for filename in default mode to avoid NSS canonicalization issues */
+	fd = open_tally(dir, user, pwd->pw_uid, 1, opts->flags & FAILLOCK_FLAG_UID_BASED_FILES);
+
+	if (fd == -1) {
+		if (errno == ENOENT) {
+			return 0;
+		}
+		else {
+			fprintf(stderr, "%s: Error opening the tally file for %s:",
+				opts->progname, pwd->pw_name);
+			perror(NULL);
+			return 3;
+		}
+	}
+	if (opts->reset) {
+#ifdef HAVE_LIBAUDIT
+		int audit_fd;
+#endif
+
+		while ((rv=ftruncate(fd, 0)) == -1 && errno == EINTR);
+		if (rv == -1) {
+			fprintf(stderr, "%s: Error clearing the tally file for %s:",
+				opts->progname, pwd->pw_name);
+			perror(NULL);
+#ifdef HAVE_LIBAUDIT
+		}
+		if ((audit_fd=audit_open()) >= 0) {
+			(void) !audit_log_acct_message(audit_fd,
+				AUDIT_USER_MGMT, NULL,
+				"faillock-reset", pwd->pw_name,
+				pwd->pw_uid,
+				NULL, NULL, NULL, rv == 0);
+			close(audit_fd);
+		}
+		if (rv == -1) {
+#endif
+			close(fd);
+			return 4;
+		}
+	}
+	else {
+		memset(&tallies, 0, sizeof(tallies));
+		if (read_tally(fd, &tallies) == -1) {
+			fprintf(stderr, "%s: Error reading the tally file for %s:",
+				opts->progname, pwd->pw_name);
+			perror(NULL);
+			close(fd);
+			return 5;
+		}
+
+		if (opts->legacy_output == 0) {
+			print_in_new_format(opts, &tallies, pwd->pw_name);
+		}
+		else {
+			print_in_legacy_format(opts, &tallies, pwd->pw_name);
+		}
+
+		free(tallies.records);
+	}
+	close(fd);
+	return 0;
+}
+
+/*
+ * do_allusers: Process all tally files in the directory.
+ * In UID-based mode, parses directory entries strictly as UIDs.
+ * In username-based mode, processes entries as usernames.
+ */
 static int
 do_allusers(struct options *opts)
 {
@@ -303,7 +450,19 @@ do_allusers(struct options *opts)
 			    userlist[i]->d_name[1] == '\0')
 				continue;
 		}
-		do_user(opts, userlist[i]->d_name);
+		
+		/*
+		 * In UID-based mode, parse directory entries strictly as UIDs to avoid
+		 * redirecting numeric filenames through username lookup.
+		 * This prevents a file named "1000" from being processed as username "1000"
+		 * when it should be processed as UID 1000.
+		 */
+		if (opts->flags & FAILLOCK_FLAG_UID_BASED_FILES) {
+			do_user_by_uid(opts, userlist[i]->d_name);
+		} else {
+			do_user(opts, userlist[i]->d_name);
+		}
+		
 		free(userlist[i]);
 	}
 	free(userlist);

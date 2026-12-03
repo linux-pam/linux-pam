@@ -53,6 +53,7 @@ xtest_scripts = [
   'tst-pam_substack3',
   'tst-pam_substack4',
   'tst-pam_substack5',
+  'tst-pam_faillock-uid',
 ]
 
 foreach name: xtest_scripts
