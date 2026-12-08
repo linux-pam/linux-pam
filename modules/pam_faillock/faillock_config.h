@@ -68,6 +68,7 @@ struct options {
 	unsigned int root_unlock_time;
 	char *dir;
 	const char *user;
+	int use_uid_flag;
 	char *admin_group;
 	int failures;
 	uint64_t latest_time;
