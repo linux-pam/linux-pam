@@ -179,7 +179,8 @@ check_tty(const char *tty)
 	return tty;
 }
 
-/* Account names must not introduce path syntax into a timestamp name. */
+/* Account names must not introduce path syntax into a timestamp name, nor
+ * the ':' separator used commonly to separate names. */
 static bool
 is_valid_timestamp_name_component(const char *name)
 {
@@ -187,7 +188,8 @@ is_valid_timestamp_name_component(const char *name)
 	       name[0] != '\0' &&
 	       strcmp(name, ".") != 0 &&
 	       strcmp(name, "..") != 0 &&
-	       strchr(name, '/') == NULL;
+	       strchr(name, '/') == NULL &&
+	       strchr(name, ':') == NULL;
 }
 
 /*
@@ -201,13 +203,8 @@ format_timestamp_name(char *path, size_t len,
 		      const char *ruser,
 		      const char *user)
 {
-	if (strcmp(ruser, user) == 0) {
-		return pam_snprintf(path, len, "%s/%s/%s", timestamp_dir,
-				    ruser, tty);
-	} else {
-		return pam_snprintf(path, len, "%s/%s/%s:%s", timestamp_dir,
-				    ruser, tty, user);
-	}
+	return pam_snprintf(path, len, "%s/%s/%s:%s", timestamp_dir,
+			    ruser, tty, user);
 }
 
 /* Check if a given timestamp date, when compared to a current time, fits
