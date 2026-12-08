@@ -46,7 +46,7 @@ test_syslog(const pam_handle_t *pamh UNUSED, int priority, const char *fmt, ...)
 int
 main(void)
 {
-	static const char *const invalid_names[] = { NULL, "", ".", "..", "bad/name" };
+	static const char *const invalid_names[] = { NULL, "", ".", "..", "bad/name", "bad:name" };
 	const char *args[] = { "timestampdir=/" };
 	const struct pam_conv conv = { .conv = NULL };
 	pam_handle_t *pamh = NULL;
@@ -75,7 +75,7 @@ main(void)
 	ASSERT_EQ(PAM_SUCCESS, pam_set_item(pamh, PAM_TTY, "tty1"));
 	ASSERT_EQ(PAM_SUCCESS, pam_set_item(pamh, PAM_RUSER, "alice.example"));
 	ASSERT_EQ(PAM_SUCCESS, get_timestamp_name(pamh, 1, args, path, sizeof(path)));
-	ASSERT_EQ(0, strcmp(path, "//alice.example/tty1"));
+	ASSERT_EQ(0, strcmp(path, "//alice.example/tty1:alice.example"));
 	ASSERT_EQ(PAM_SUCCESS, pam_set_item(pamh, PAM_USER, "bob.example"));
 	ASSERT_EQ(PAM_SUCCESS, get_timestamp_name(pamh, 1, args, path, sizeof(path)));
 	ASSERT_EQ(0, strcmp(path, "//alice.example/tty1:bob.example"));
