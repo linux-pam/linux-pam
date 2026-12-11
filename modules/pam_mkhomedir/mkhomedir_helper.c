@@ -438,7 +438,7 @@ main(int argc, char *argv[])
    if (argc >= 3) {
 	errno = 0;
 	u_mask = strtoul(argv[2], &eptr, 0);
-	if (errno != 0 || *eptr != '\0') {
+	if (errno != 0 || eptr == argv[2] || *eptr != '\0') {
 		pam_syslog(NULL, LOG_ERR, "Bogus umask value %s", argv[2]);
 		return PAM_SESSION_ERR;
 	}
