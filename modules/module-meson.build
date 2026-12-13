@@ -329,7 +329,7 @@ if module == 'pam_limits'
   )
 endif
 if module == 'pam_mkhomedir'
-  executable(
+  mkhomedir_helper = executable(
     'mkhomedir_helper',
     sources: ['mkhomedir_helper.c'],
     link_args: exe_link_args,
@@ -521,6 +521,15 @@ if module == 'pam_timestamp'
     dependencies: pam_module_deps,
   )
   test('pam_timestamp name', tst_timestamp_name)
+endif
+
+if module == 'pam_mkhomedir'
+  tst_mkhomedir_helper = executable(
+    'tst-mkhomedir_helper',
+    sources: ['tst-mkhomedir_helper.c'],
+    dependencies: [libpam_internal_dep, libpam_dep],
+  )
+  test('mkhomedir_helper umask', tst_mkhomedir_helper, args: [mkhomedir_helper])
 endif
 
 if module == 'pam_timestamp' and cdata.get('WITH_OPENSSL', 0) != 1
