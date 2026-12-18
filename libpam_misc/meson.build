@@ -18,7 +18,7 @@ libpam_misc = shared_library(
   'pam_misc',
   sources: libpam_misc_src,
   include_directories: [libpam_misc_inc, libpamc_inc],
-  dependencies: [libpam_internal_dep, libpam_dep],
+  dependencies: [libpam_internal_dep, libpam_dep, libintl],
   link_depends: libpam_misc_link_deps,
   link_args: libpam_misc_link_args,
   version: libpam_misc_version,

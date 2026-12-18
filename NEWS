@@ -1,5 +1,9 @@
 Linux-PAM NEWS -- history of user-visible changes.
 
+Unreleased
+* build: fix libintl linking for a libpam_misc, pam_faillock/faillock,
+  pam_timestamp and pam_unix.
+
 Release 1.7.4
 * build: default the runtime state directory to /run instead of /var/run
   for pam_faillock, pam_nologin, pam_sepermit, and pam_timestamp. Use
