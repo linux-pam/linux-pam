@@ -44,7 +44,7 @@ static int drop_capabilities(void)
 {
 #ifdef __linux__
 	struct __user_cap_header_struct header = { .version = _LINUX_CAPABILITY_VERSION_3 };
-	struct __user_cap_data_struct data[_LINUX_CAPABILITY_U32S_3] = { { 0 } };
+	struct __user_cap_data_struct data[_LINUX_CAPABILITY_U32S_3] = {};
 
 	return syscall(SYS_capset, &header, data);
 #else
