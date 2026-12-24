@@ -306,8 +306,9 @@
         <listitem>
            <para>
              jump over the next N modules in the stack.
-             Note that N equal to 0 is not allowed,
-             it would be treated as <emphasis>ignore</emphasis> in such case.
+             Note that N equal to 0 is not allowed; specifying 0 results in a
+             parse error and causes all return codes for the module to be
+             treated as <emphasis>bad</emphasis>.
              The side effect depends on the PAM function call:
              for <emphasis>pam_authenticate</emphasis>,
              <emphasis>pam_acct_mgmt</emphasis>,
