@@ -25,6 +25,10 @@
 #include <signal.h>
 #include <time.h>
 #include <errno.h>
+#ifdef __linux__
+#include <linux/capability.h>
+#include <sys/syscall.h>
+#endif
 #ifdef HAVE_LIBAUDIT
 #include <libaudit.h>
 #include "audit.h"
@@ -35,6 +39,22 @@
 
 #include "passverify.h"
 #include "pam_inline.h"
+
+static int drop_capabilities(void)
+{
+#ifdef __linux__
+	struct __user_cap_header_struct header = { .version = _LINUX_CAPABILITY_VERSION_3 };
+	struct __user_cap_data_struct data[_LINUX_CAPABILITY_U32S_3] = {};
+
+	int retval = syscall(SYS_capset, &header, data);
+	if (retval != 0) {
+		helper_log_err(LOG_ERR, "capset() failed: %m");
+	}
+	return retval;
+#else
+	return 0;
+#endif
+}
 
 static int _check_expiry(const char *uname)
 {
@@ -117,6 +137,10 @@ int main(int argc, char *argv[])
 	      return PAM_AUTH_ERR;
 
 	    if (ruid != euid && setreuid(ruid, ruid) != 0)
+	      return PAM_AUTH_ERR;
+
+	    /* target user is not the real user -> drop all capabilities */
+	    if (drop_capabilities() != 0)
 	      return PAM_AUTH_ERR;
 
 	    /* check that we cannot change back */
