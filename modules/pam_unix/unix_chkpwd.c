@@ -46,7 +46,11 @@ static int drop_capabilities(void)
 	struct __user_cap_header_struct header = { .version = _LINUX_CAPABILITY_VERSION_3 };
 	struct __user_cap_data_struct data[_LINUX_CAPABILITY_U32S_3] = {};
 
-	return syscall(SYS_capset, &header, data);
+	int retval = syscall(SYS_capset, &header, data);
+	if (retval != 0) {
+		helper_log_err(LOG_ERR, "capset() failed: %m");
+	}
+	return retval;
 #else
 	return 0;
 #endif
@@ -135,14 +139,15 @@ int main(int argc, char *argv[])
 	    if (ruid != euid && setreuid(ruid, ruid) != 0)
 	      return PAM_AUTH_ERR;
 
+	    /* target user is not the real user -> drop all capabilities */
+	    if (drop_capabilities() != 0)
+	      return PAM_AUTH_ERR;
+
 	    /* check that we cannot change back */
 	    if (rgid != egid && setegid(egid) == 0)
 	      return PAM_AUTH_ERR;
 
 	    if (ruid != euid && seteuid(euid) == 0)
-	      return PAM_AUTH_ERR;
-
-	    if (euid != 0 && drop_capabilities() != 0)
 	      return PAM_AUTH_ERR;
 	  }
 	}
