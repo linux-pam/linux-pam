@@ -212,36 +212,304 @@
     </programlisting>
 
     <para>
-      Where <emphasis>valueN</emphasis> corresponds to the return code
-      from the function invoked in the module for which the line is
-      defined. It is selected from one of these:
-      <emphasis>success</emphasis>, <emphasis>open_err</emphasis>,
-      <emphasis>symbol_err</emphasis>, <emphasis>service_err</emphasis>,
-      <emphasis>system_err</emphasis>, <emphasis>buf_err</emphasis>,
-      <emphasis>perm_denied</emphasis>, <emphasis>auth_err</emphasis>,
-      <emphasis>cred_insufficient</emphasis>,
-      <emphasis>authinfo_unavail</emphasis>,
-      <emphasis>user_unknown</emphasis>, <emphasis>maxtries</emphasis>,
-      <emphasis>new_authtok_reqd</emphasis>,
-      <emphasis>acct_expired</emphasis>, <emphasis>session_err</emphasis>,
-      <emphasis>cred_unavail</emphasis>, <emphasis>cred_expired</emphasis>,
-      <emphasis>cred_err</emphasis>, <emphasis>no_module_data</emphasis>,
-      <emphasis>conv_err</emphasis>, <emphasis>authtok_err</emphasis>,
-      <emphasis>authtok_recover_err</emphasis>,
-      <emphasis>authtok_lock_busy</emphasis>,
-      <emphasis>authtok_disable_aging</emphasis>,
-      <emphasis>try_again</emphasis>, <emphasis>ignore</emphasis>,
-      <emphasis>abort</emphasis>, <emphasis>authtok_expired</emphasis>,
-      <emphasis>module_unknown</emphasis>, <emphasis>bad_item</emphasis>,
-      <emphasis>conv_again</emphasis>, <emphasis>incomplete</emphasis>,
-      and <emphasis>default</emphasis>.
+      Each <emphasis>valueN</emphasis> names a PAM return code (see
+      <filename>&lt;security/_pam_types.h&gt;</filename>) or the
+      <emphasis>default</emphasis> fallback. The accepted tokens are:
     </para>
+    <variablelist>
+      <varlistentry>
+        <term>success</term>
+        <listitem>
+          <para>
+            successful function return.
+          </para>
+        </listitem>
+      </varlistentry>
+      <varlistentry>
+        <term>open_err</term>
+        <listitem>
+          <para>
+            failure to load a service module. When Linux-PAM itself cannot
+            load a module, it sets the current status to
+            <emphasis>module_unknown</emphasis> instead.
+          </para>
+        </listitem>
+      </varlistentry>
+      <varlistentry>
+        <term>symbol_err</term>
+        <listitem>
+          <para>
+            symbol not found in the service module. When Linux-PAM cannot
+            find the requested module entry point, it sets the current status to
+            <emphasis>module_unknown</emphasis> instead.
+          </para>
+        </listitem>
+      </varlistentry>
+      <varlistentry>
+        <term>service_err</term>
+        <listitem>
+          <para>
+            error in the service module.
+          </para>
+        </listitem>
+      </varlistentry>
+      <varlistentry>
+        <term>system_err</term>
+        <listitem>
+          <para>
+            system error.
+          </para>
+        </listitem>
+      </varlistentry>
+      <varlistentry>
+        <term>buf_err</term>
+        <listitem>
+          <para>
+            memory buffer error.
+          </para>
+        </listitem>
+      </varlistentry>
+      <varlistentry>
+        <term>perm_denied</term>
+        <listitem>
+          <para>
+            permission denied.
+          </para>
+        </listitem>
+      </varlistentry>
+      <varlistentry>
+        <term>auth_err</term>
+        <listitem>
+          <para>
+            authentication failure.
+          </para>
+        </listitem>
+      </varlistentry>
+      <varlistentry>
+        <term>cred_insufficient</term>
+        <listitem>
+          <para>
+            cannot access authentication data due to insufficient credentials.
+          </para>
+        </listitem>
+      </varlistentry>
+      <varlistentry>
+        <term>authinfo_unavail</term>
+        <listitem>
+          <para>
+            underlying authentication service cannot retrieve authentication
+            information.
+          </para>
+        </listitem>
+      </varlistentry>
+      <varlistentry>
+        <term>user_unknown</term>
+        <listitem>
+          <para>
+            user not known to the underlying authentication module.
+          </para>
+        </listitem>
+      </varlistentry>
+      <varlistentry>
+        <term>maxtries</term>
+        <listitem>
+          <para>
+            the retry limit for the operation has been reached; no further
+            retries should be attempted.
+          </para>
+        </listitem>
+      </varlistentry>
+      <varlistentry>
+        <term>new_authtok_reqd</term>
+        <listitem>
+          <para>
+            a new authentication token is required before granting service.
+            For example, <literal>pam_unix</literal> returns this when a
+            password must be changed because it has reached its maximum age
+            or an administrator has required a change.
+          </para>
+        </listitem>
+      </varlistentry>
+      <varlistentry>
+        <term>acct_expired</term>
+        <listitem>
+          <para>
+            user account has expired.
+          </para>
+        </listitem>
+      </varlistentry>
+      <varlistentry>
+        <term>session_err</term>
+        <listitem>
+          <para>
+            failure opening or closing a session.
+          </para>
+        </listitem>
+      </varlistentry>
+      <varlistentry>
+        <term>cred_unavail</term>
+        <listitem>
+          <para>
+            underlying authentication service cannot retrieve user credentials.
+          </para>
+        </listitem>
+      </varlistentry>
+      <varlistentry>
+        <term>cred_expired</term>
+        <listitem>
+          <para>
+            user credentials expired.
+          </para>
+        </listitem>
+      </varlistentry>
+      <varlistentry>
+        <term>cred_err</term>
+        <listitem>
+          <para>
+            failure managing user credentials, such as setting or deleting
+            them.
+          </para>
+        </listitem>
+      </varlistentry>
+      <varlistentry>
+        <term>no_module_data</term>
+        <listitem>
+          <para>
+            the requested module-specific data was not found.
+          </para>
+        </listitem>
+      </varlistentry>
+      <varlistentry>
+        <term>conv_err</term>
+        <listitem>
+          <para>
+            conversation error.
+          </para>
+        </listitem>
+      </varlistentry>
+      <varlistentry>
+        <term>authtok_err</term>
+        <listitem>
+          <para>
+            authentication token manipulation error.
+          </para>
+        </listitem>
+      </varlistentry>
+      <varlistentry>
+        <term>authtok_recover_err</term>
+        <listitem>
+          <para>
+            the authentication token could not be retrieved. The corresponding
+            return code is <constant>PAM_AUTHTOK_RECOVERY_ERR</constant>.
+          </para>
+        </listitem>
+      </varlistentry>
+      <varlistentry>
+        <term>authtok_lock_busy</term>
+        <listitem>
+          <para>
+            authentication token lock busy.
+          </para>
+        </listitem>
+      </varlistentry>
+      <varlistentry>
+        <term>authtok_disable_aging</term>
+        <listitem>
+          <para>
+            authentication token aging disabled.
+          </para>
+        </listitem>
+      </varlistentry>
+      <varlistentry>
+        <term>try_again</term>
+        <listitem>
+          <para>
+            the operation could not be completed and may be retried; for
+            example, a password service may return this after a failed
+            preliminary check.
+          </para>
+        </listitem>
+      </varlistentry>
+      <varlistentry>
+        <term>ignore</term>
+        <listitem>
+          <para>
+            the module reports that its result should not contribute to the
+            stack's return code.
+          </para>
+        </listitem>
+      </varlistentry>
+      <varlistentry>
+        <term>abort</term>
+        <listitem>
+          <para>
+            critical error.
+          </para>
+        </listitem>
+      </varlistentry>
+      <varlistentry>
+        <term>authtok_expired</term>
+        <listitem>
+          <para>
+            the user's authentication token has expired. For example,
+            <literal>pam_unix</literal> returns this when the configured
+            grace period after password expiry has elapsed, rather than
+            returning <emphasis>new_authtok_reqd</emphasis> to request a change.
+          </para>
+        </listitem>
+      </varlistentry>
+      <varlistentry>
+        <term>module_unknown</term>
+        <listitem>
+          <para>
+            the status Linux-PAM sets when it cannot load the module or find
+            the requested entry point.
+          </para>
+        </listitem>
+      </varlistentry>
+      <varlistentry>
+        <term>bad_item</term>
+        <listitem>
+          <para>
+            the requested item is invalid, undefined, or inaccessible to
+            the caller. A valid item with no value is not necessarily an
+            error: for example, <function>pam_get_item()</function> returns
+            <constant>PAM_SUCCESS</constant> and stores a null pointer for
+            an unset <constant>PAM_TTY</constant>.
+          </para>
+        </listitem>
+      </varlistentry>
+      <varlistentry>
+        <term>conv_again</term>
+        <listitem>
+          <para>
+            conversation function is event driven and data is not available
+            yet.
+          </para>
+        </listitem>
+      </varlistentry>
+      <varlistentry>
+        <term>incomplete</term>
+        <listitem>
+          <para>
+            the operation has not finished. If the application receives
+            <constant>PAM_INCOMPLETE</constant>, it should retry the same PAM
+            call once the conversation can resume.
+          </para>
+        </listitem>
+      </varlistentry>
+      <varlistentry>
+        <term>default</term>
+        <listitem>
+          <para>
+            selects the fallback action for return codes without an explicit
+            action. It is not a return code.
+          </para>
+        </listitem>
+      </varlistentry>
+    </variablelist>
     <para>
-      The last of these, <emphasis>default</emphasis>, implies 'all
-      <emphasis>valueN</emphasis>'s not mentioned explicitly. Note, the
-      full list of PAM errors is available in
-      <filename>/usr/include/security/_pam_types.h</filename>. The
-      <emphasis>actionN</emphasis> can take one of the following forms:
+      The <emphasis>actionN</emphasis> can take one of the following forms:
     </para>
     <variablelist>
       <varlistentry>
