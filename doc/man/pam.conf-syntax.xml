@@ -214,7 +214,19 @@
     <para>
       Each <emphasis>valueN</emphasis> names a PAM return code (see
       <filename>&lt;security/_pam_types.h&gt;</filename>) or the
-      <emphasis>default</emphasis> fallback. The accepted tokens are:
+      <emphasis>default</emphasis> fallback. PAM normally selects the action
+      using the current module's status. For <function>pam_setcred()</function>
+      and <function>pam_close_session()</function>, PAM selects the action
+      using the cached return code for the corresponding module in the
+      <function>pam_authenticate()</function> or
+      <function>pam_open_session()</function> stack, respectively, if available.
+      Otherwise it uses the current status. The cached code selects the
+      action; it does not replace the current status. A current return code
+      of <emphasis>incomplete</emphasis> suspends processing before any
+      action is selected for that module. If the code used to select the
+      action is not a recognized PAM return code, PAM sets the current status
+      to <constant>PAM_PERM_DENIED</constant> and applies <emphasis>bad</emphasis>
+      without consulting the configured actions. The accepted tokens are:
     </para>
     <variablelist>
       <varlistentry>
@@ -434,8 +446,13 @@
         <term>ignore</term>
         <listitem>
           <para>
-            the module reports that its result should not contribute to the
-            stack's return code.
+            when this return code is used to select the action,
+            <emphasis>required</emphasis>,
+            <emphasis>requisite</emphasis>, <emphasis>sufficient</emphasis>,
+            and <emphasis>optional</emphasis> all select the
+            <emphasis>ignore</emphasis> action;
+            with bracketed control syntax, the configured action determines
+            how it is handled.
           </para>
         </listitem>
       </varlistentry>
@@ -463,7 +480,9 @@
         <listitem>
           <para>
             the status Linux-PAM sets when it cannot load the module or find
-            the requested entry point.
+            the requested entry point. For <function>pam_setcred()</function>
+            and <function>pam_close_session()</function>, a cached return
+            code can still determine the action, as described above.
           </para>
         </listitem>
       </varlistentry>
@@ -492,9 +511,10 @@
         <term>incomplete</term>
         <listitem>
           <para>
-            the operation has not finished. If the application receives
-            <constant>PAM_INCOMPLETE</constant>, it should retry the same PAM
-            call once the conversation can resume.
+            PAM suspends stack processing without applying a configured
+            action for the module that returned this code. If the application
+            receives <constant>PAM_INCOMPLETE</constant>, it should retry the
+            same PAM call once the conversation can resume.
           </para>
         </listitem>
       </varlistentry>
@@ -502,8 +522,9 @@
         <term>default</term>
         <listitem>
           <para>
-            selects the fallback action for return codes without an explicit
-            action. It is not a return code.
+            selects the fallback action for recognized PAM return codes
+            without an explicit action. It is not a return code and does not
+            apply to <emphasis>incomplete</emphasis>.
           </para>
         </listitem>
       </varlistentry>
@@ -528,9 +549,10 @@
            <para>
              this action indicates that the return code should be thought
              of as indicative of the module failing. If this module is the
-             first in the stack to fail, its status value will be used for
-             that of the whole stack.  This is the default action for
-             all return codes.
+             first in the stack to fail, PAM normally records its current
+             status as the stack's failure status. If the current status is
+             <constant>PAM_IGNORE</constant>, PAM records
+             <constant>PAM_PERM_DENIED</constant> instead.
           </para>
         </listitem>
       </varlistentry>
