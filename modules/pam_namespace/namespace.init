@@ -36,7 +36,9 @@ if [ "$5" = 1 ]; then
                     mask=$(sed -E -n 's/^UMASK[[:space:]]+([^#[:space:]]+).*/\1/p' /etc/login.defs)
                     mode=$(printf "%o" $((0777 & ~mask)))
                     chmod ${mode:-700} "$homedir"
-                    [ -x /sbin/restorecon ] && /sbin/restorecon -R "$homedir"
+                    # Pull the copied files up to the context
+                    # of the directory:
+                    chcon -R --reference="$homedir" "$homedir"
             fi
     fi
 fi
