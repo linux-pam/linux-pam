@@ -90,6 +90,12 @@
     </para>
 
     <para>
+      An IPv4-mapped IPv6 host address without a mask, such as
+      <literal>::ffff:192.0.2.3</literal>, matches either the plain IPv4
+      address or the IPv4-mapped IPv6 address of the same peer.
+    </para>
+
+    <para>
       If supported by the system you can use
       <emphasis>@netgroupname</emphasis> in host or user patterns. The
       <emphasis>@@netgroupname</emphasis> syntax is supported in the user

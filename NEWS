@@ -1,5 +1,9 @@
 Linux-PAM NEWS -- history of user-visible changes.
 
+Unreleased
+* pam_access: match unmasked IPv4-mapped IPv6 host rules against both
+  plain IPv4 and IPv4-mapped IPv6 addresses for the same peer.
+
 Release 1.7.4
 * build: default the runtime state directory to /run instead of /var/run
   for pam_faillock, pam_nologin, pam_sepermit, and pam_timestamp. Use
