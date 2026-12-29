@@ -597,8 +597,8 @@
            <para>
              jump over the next N modules in the stack.
              Note that N equal to 0 is not allowed; specifying 0 results in a
-             parse error and causes all return codes for the module to be
-             treated as <emphasis>bad</emphasis>.
+             parse error and sets all of the module's return-code actions to
+             <emphasis>bad</emphasis>.
              The side effect depends on the PAM function call:
              for <emphasis>pam_authenticate</emphasis>,
              <emphasis>pam_acct_mgmt</emphasis>,
@@ -606,9 +606,11 @@
              <emphasis>pam_open_session</emphasis>
              it is <emphasis>ignore</emphasis>;
              for <emphasis>pam_setcred</emphasis> and
-             <emphasis>pam_close_session</emphasis> it is
-             one of <emphasis>ignore</emphasis>, <emphasis>ok</emphasis>,
-             or <emphasis>bad</emphasis> depending on the module's return value.
+             <emphasis>pam_close_session</emphasis>, PAM handles the
+             module's current status as it would for <emphasis>ok</emphasis>.
+             If N exceeds the number of remaining entries in the current
+             stack or substack, PAM records
+             <constant>PAM_PERM_DENIED</constant> as the failure status.
           </para>
         </listitem>
       </varlistentry>
