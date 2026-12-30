@@ -14,6 +14,15 @@
  * special characters.   The count of the number words found in the
  * parsed string, as well as the argument vector, are returned into
  * ret_argc and ret_argv, respectively.
+ *
+ * int argv_parse_ex(char *in_buf, int *ret_argc, char ***ret_argv,
+ *                   int raw_index)
+ *
+ * Like argv_parse(), but the token with the given zero-based index keeps
+ * backslashes before ':' and '\' for the caller to interpret.  Other
+ * quoted backslashes are doubled so that they stay literal, while a
+ * whole quoted run before a ':' is preserved for the caller to pair and
+ * interpret as an escape.
  ***********************************************************************
  * extern void argv_free(char **argv);
  *
@@ -40,4 +49,6 @@
  */
 
 extern int argv_parse(const char *in_buf, int *ret_argc, char ***ret_argv);
+extern int argv_parse_ex(const char *in_buf, int *ret_argc, char ***ret_argv,
+			 int raw_index);
 extern void argv_free(char **argv);
