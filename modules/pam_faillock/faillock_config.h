@@ -55,6 +55,7 @@
 #define FAILLOCK_FLAG_UNLOCKED		0x10
 #define FAILLOCK_FLAG_LOCAL_ONLY	0x20
 #define FAILLOCK_FLAG_NO_DELAY		0x40
+#define FAILLOCK_FLAG_UID_BASED_FILES	0x80
 
 #define MAX_TIME_INTERVAL			604800 /* 7 days */
 
@@ -67,6 +68,7 @@ struct options {
 	unsigned int root_unlock_time;
 	char *dir;
 	const char *user;
+	int use_uid_flag;
 	char *admin_group;
 	int failures;
 	uint64_t latest_time;
