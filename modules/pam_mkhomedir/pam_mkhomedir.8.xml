@@ -103,7 +103,10 @@
             configuration item then the value is computed from the
             value of <option>UMASK</option> in the same file. If
             there is no such configuration option either the default
-            value of 0755 is used for the mode.
+            value of 0755 is used for the mode. An empty
+            <replaceable>mask</replaceable>, or an empty
+            <option>UMASK</option> when it is used, is an error, and
+            no home directory is created.
           </para>
         </listitem>
       </varlistentry>

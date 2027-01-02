@@ -120,15 +120,12 @@ create_homedir (pam_handle_t *pamh, options_t *opt,
    char *login_umask = NULL;
    char *login_homemode = NULL;
 
-   /* Mention what is happening, if the notification fails that is OK */
-   if (!(opt->ctrl & MKHOMEDIR_QUIET))
-      pam_info(pamh, _("Creating directory '%s'."), dir);
-
-
    D(("called."));
 
-   if (opt->ctrl & MKHOMEDIR_DEBUG) {
-        pam_syslog(pamh, LOG_DEBUG, "Executing mkhomedir_helper.");
+   /* An empty umask would be taken as 0, giving a home mode of 0777. */
+   if (opt->umask != NULL && *opt->umask == '\0') {
+      pam_syslog(pamh, LOG_ERR, "umask= option without a value");
+      return PAM_SESSION_ERR;
    }
 
    /* fetch UMASK from /etc/login.defs if not in argv */
@@ -137,6 +134,12 @@ create_homedir (pam_handle_t *pamh, options_t *opt,
       login_homemode = pam_modutil_search_key(pamh, LOGIN_DEFS, "HOME_MODE");
       if (login_homemode == NULL) {
          if (login_umask != NULL) {
+            /* an empty value is not the same as no UMASK at all */
+            if (*login_umask == '\0') {
+               pam_syslog(pamh, LOG_ERR, "UMASK in login.defs without a value");
+               free(login_umask);
+               return PAM_SESSION_ERR;
+            }
             login_homemode = _pam_conv_str_umask_to_homemode(login_umask);
          } else {
             login_homemode = _pam_conv_str_umask_to_homemode(UMASK_DEFAULT);
@@ -144,6 +147,14 @@ create_homedir (pam_handle_t *pamh, options_t *opt,
       }
    } else {
       login_homemode = _pam_conv_str_umask_to_homemode(opt->umask);
+   }
+
+   /* Mention what is happening, if the notification fails that is OK */
+   if (!(opt->ctrl & MKHOMEDIR_QUIET))
+      pam_info(pamh, _("Creating directory '%s'."), dir);
+
+   if (opt->ctrl & MKHOMEDIR_DEBUG) {
+        pam_syslog(pamh, LOG_DEBUG, "Executing mkhomedir_helper.");
    }
 
    /*
