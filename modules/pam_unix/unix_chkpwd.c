@@ -13,6 +13,7 @@
 
 #include "config.h"
 
+#include <stdbool.h>
 #include <stdio.h>
 #include <stdlib.h>
 #include <string.h>
@@ -25,6 +26,10 @@
 #include <signal.h>
 #include <time.h>
 #include <errno.h>
+#ifdef __linux__
+#include <linux/capability.h>
+#include <sys/syscall.h>
+#endif
 #ifdef HAVE_LIBAUDIT
 #include <libaudit.h>
 #include "audit.h"
@@ -35,6 +40,55 @@
 
 #include "passverify.h"
 #include "pam_inline.h"
+
+#ifdef __linux__
+static bool capabilities_are_empty(void)
+{
+	struct __user_cap_header_struct header = {
+		.version = _LINUX_CAPABILITY_VERSION_3
+	};
+	struct __user_cap_data_struct data[_LINUX_CAPABILITY_U32S_3];
+
+	if (syscall(SYS_capget, &header, data) != 0)
+		return false;
+
+	/*
+	 * Empty permitted and inheritable sets also imply an empty ambient set.
+	 * The bounding set is left unchanged: it limits what can be gained
+	 * on exec and does not itself grant privileges to the running helper.
+	 */
+	for (size_t i = 0; i < _LINUX_CAPABILITY_U32S_3; ++i) {
+		if (data[i].effective || data[i].permitted || data[i].inheritable)
+			return false;
+	}
+	return true;
+}
+#endif
+
+static int drop_capabilities(void)
+{
+#ifdef __linux__
+	struct __user_cap_header_struct header = {
+		.version = _LINUX_CAPABILITY_VERSION_3
+	};
+	struct __user_cap_data_struct data[_LINUX_CAPABILITY_U32S_3] = {};
+
+	/*
+	 * Sandbox policy may block capset even when there is nothing to drop.
+	 * Skip it only if capget confirms the sets are empty; a failed query
+	 * does not establish that.
+	 */
+	if (capabilities_are_empty())
+		return 0;
+
+	/* Use direct syscalls to avoid a libcap dependency. */
+	if (syscall(SYS_capset, &header, data) != 0) {
+		helper_log_err(LOG_ERR, "capset() failed: %m");
+		return -1;
+	}
+#endif
+	return 0;
+}
 
 static int _check_expiry(const char *uname)
 {
@@ -105,8 +159,10 @@ int main(int argc, char *argv[])
 	 */
 	if (ruid != 0) {
 	  user = getuidname(ruid);
-	  /* if the caller specifies the username, verify that user
-	     matches it */
+	  /*
+	   * Only an exact match with the name resolved for the real UID retains
+	   * privileges. An alias or a failed lookup takes the drop path.
+	   */
 	  if (user == NULL || strcmp(user, argv[1])) {
 	    uid_t euid = geteuid();
 	    gid_t rgid = getgid();
@@ -117,6 +173,15 @@ int main(int argc, char *argv[])
 	      return PAM_AUTH_ERR;
 
 	    if (ruid != euid && setreuid(ruid, ruid) != 0)
+	      return PAM_AUTH_ERR;
+
+	    /*
+	     * File capabilities can grant shadow access without changing IDs.
+	     * Even a switch away from UID 0 can leave capabilities intact
+	     * when SECBIT_NO_SETUID_FIXUP is set. Drop them before checking
+	     * whether the old IDs can be restored.
+	     */
+	    if (drop_capabilities() != 0)
 	      return PAM_AUTH_ERR;
 
 	    /* check that we cannot change back */
