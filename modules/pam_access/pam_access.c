@@ -1018,6 +1018,28 @@ network_netmask_match (pam_handle_t *pamh,
       }
     else if (isipaddr(tok, NULL, NULL) == YES)
       {
+	struct in6_addr rule;
+
+	/*
+	 * getaddrinfo() can return an IPv4 address for a mapped literal,
+	 * depending on the system's address configuration.  Compare numeric
+	 * IPv4 and mapped peers before resolution.  Keep the resolver path
+	 * for hostnames and native IPv6 peers to preserve the loopback exception.
+	 */
+	if (inet_pton(AF_INET6, tok, &rule) == 1 && IN6_IS_ADDR_V4MAPPED(&rule))
+	  {
+	    struct in_addr peer;
+	    struct in6_addr mapped_peer;
+
+	    /* The embedded IPv4 address occupies the last four bytes. */
+	    if (inet_pton(AF_INET, string, &peer) == 1)
+	      return memcmp(&peer.s_addr, &rule.s6_addr[12],
+			    sizeof(peer.s_addr)) == 0 ? YES : NO;
+	    if (inet_pton(AF_INET6, string, &mapped_peer) == 1 &&
+		IN6_IS_ADDR_V4MAPPED(&mapped_peer))
+	      return IN6_ARE_ADDR_EQUAL(&mapped_peer, &rule) ? YES : NO;
+	  }
+
 	if (getaddrinfo (tok, NULL, NULL, &ai) != 0)
 	  {
 	    if (item->debug)

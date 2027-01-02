@@ -165,6 +165,23 @@ main(void)
 	check_rhost(pw->pw_name, "10.1.2.3", PAM_PERM_DENIED);
 	check_rhost(pw->pw_name, "::ffff:10.1.2.3", PAM_PERM_DENIED);
 
+	/* An explicit mapped host rule matches either form of the peer. */
+	static const char mapped_host_rule[] = "-:ALL:::ffff:c000:203";
+	write_access_file(mapped_host_rule, strlen(mapped_host_rule));
+	check_rhost(pw->pw_name, "192.0.2.3", PAM_PERM_DENIED);
+	check_rhost(pw->pw_name, "::ffff:192.0.2.3", PAM_PERM_DENIED);
+	check_rhost(pw->pw_name, "192.0.2.4", PAM_SUCCESS);
+	check_rhost(pw->pw_name, "::ffff:192.0.2.4", PAM_SUCCESS);
+
+	/* Use a catch-all deny so the default allow cannot hide a missed match. */
+	static const char mapped_host_allow_rule[] =
+		"+:ALL:::ffff:c000:203\n-:ALL:ALL";
+	write_access_file(mapped_host_allow_rule, strlen(mapped_host_allow_rule));
+	check_rhost(pw->pw_name, "192.0.2.3", PAM_SUCCESS);
+	check_rhost(pw->pw_name, "::ffff:192.0.2.3", PAM_SUCCESS);
+	check_rhost(pw->pw_name, "192.0.2.4", PAM_PERM_DENIED);
+	check_rhost(pw->pw_name, "::ffff:192.0.2.4", PAM_PERM_DENIED);
+
 	static const char net_rule[] = "-:ALL:10.0.0.0/8";
 	write_access_file(net_rule, strlen(net_rule));
 	check_rhost(pw->pw_name, "10.1.2.3", PAM_PERM_DENIED);
